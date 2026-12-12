@@ -736,6 +736,17 @@ h1,h2,h3,.brand,.shortcut-label,.primary,.question-navigation #advance{font-fami
 .saved-questions button,#interview-screen #bookmark-question{font-size:.84rem;min-height:33px;padding:4px 8px;margin-top:4px}
 #interview-screen #bookmark-question[aria-pressed="true"]{background:#e3f0ff}
 #bookmark-status:empty,#major-search-status:empty{display:none}
+/* Home entry points for the browser database and reference search. */
+.home-practice-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin-block:1rem;padding-block:.9rem;border-block:1px solid var(--line)}
+.home-practice-tools>strong{font-family:var(--title-font);font-weight:400;margin-inline-end:.25rem;color:var(--deep)}
+.home-practice-tools .practice-tool-button{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.45rem .8rem;text-align:left;background:#fff;color:var(--deep);border-color:#bdd3ec}
+.home-practice-tools .practice-tool-button:hover{background:#edf5ff;border-color:#7eabdb}
+.practice-tool-tag{display:inline-flex;align-items:center;border-radius:5px;padding:.1em .4em;background:#e4effe;color:#154b86;font:700 .72rem/1.45 system-ui,sans-serif;letter-spacing:.02em;vertical-align:middle}
+#saved-questions-title,#major-lookup{scroll-margin-top:1rem}
+@media(max-width:540px){
+  .home-practice-tools>strong{flex-basis:100%}
+  .home-practice-tools .practice-tool-button{flex:1 1 9rem}
+}
 </style>
 </head>
 <body>
@@ -778,6 +789,15 @@ h1,h2,h3,.brand,.shortcut-label,.primary,.question-navigation #advance{font-fami
       </button>
     </nav>
 
+    <div class="home-practice-tools" role="group" aria-labelledby="practice-tools-title">
+      <strong id="practice-tools-title">연습 도구</strong>
+      <button id="open-saved-questions" class="outline practice-tool-button" type="button">
+        <span>다시 볼 질문</span><span class="practice-tool-tag">DB</span>
+      </button>
+      <button id="open-major-lookup" class="outline practice-tool-button" type="button">
+        <span>전공·직무 자료 찾기</span><span class="practice-tool-tag">API</span>
+      </button>
+    </div>
     <section class="daily-tip" id="daily-tip-panel" aria-labelledby="daily-tip-heading" hidden>
       <span class="daily-tip-icon" aria-hidden="true">✦</span>
       <div><div class="daily-tip-head"><h2 id="daily-tip-heading">오늘의 면접 팁</h2><time id="daily-tip-date" class="small muted"></time></div>
@@ -824,7 +844,7 @@ h1,h2,h3,.brand,.shortcut-label,.primary,.question-navigation #advance{font-fami
           <button class="outline" id="preview-interviewer" type="button"><span aria-hidden="true">◖))</span> 목소리 듣기</button>
         </section>
       <details class="major-lookup" id="major-lookup">
-        <summary>전공·직무 참고 자료 찾기</summary>
+        <summary>전공·직무 참고 자료 찾기 <span class="practice-tool-tag">API</span></summary>
         <p class="muted small">한국어 위키백과에서 전공 개념을 찾아보세요. 기업별 채용 정보는 회사 공고를 확인하세요.</p>
         <div class="major-search">
           <label for="major-search-input" class="sr-only">전공 개념 또는 직무 검색</label><input id="major-search-input" type="search" maxlength="45" placeholder="예: PLC, 자동차 정비" autocomplete="off">
@@ -938,7 +958,7 @@ h1,h2,h3,.brand,.shortcut-label,.primary,.question-navigation #advance{font-fami
     </section>
     <section class="evaluation-panel"><h2>더 연습할 질문 유형</h2><div id="weakness"></div></section>
     <section class="evaluation-panel saved-questions" aria-labelledby="saved-questions-title">
-      <h2 id="saved-questions-title">다시 볼 질문</h2>
+      <h2 id="saved-questions-title" tabindex="-1">다시 볼 질문 <span class="practice-tool-tag">DB</span></h2>
       <p class="muted small">면접 중 저장한 질문을 이 브라우저에서 다시 볼 수 있어요.</p>
       <p id="saved-questions-status" class="muted small" role="status"></p>
       <ul id="saved-questions-list" class="bonus-result-list"></ul>
@@ -2422,6 +2442,21 @@ showScreen("home");
 
   new MutationObserver(syncBookmark).observe(get("prompt"), { childList: true });
   for (const id of ["open-growth", "result-growth"]) get(id)?.addEventListener("click", showBookmarks);
+
+  get("open-saved-questions").addEventListener("click", () => {
+    get("open-growth").click();
+    const title = get("saved-questions-title");
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: "start" });
+  });
+
+  get("open-major-lookup").addEventListener("click", () => {
+    openSetup("mock");
+    const lookup = get("major-lookup");
+    lookup.open = true;
+    lookup.querySelector("summary").focus({ preventScroll: true });
+    lookup.scrollIntoView({ block: "start" });
+  });
 
   async function searchConcepts() {
     const input = get("major-search-input");
